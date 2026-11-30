@@ -22,6 +22,7 @@ class RulesTest(unittest.TestCase):
         cases = {"juejin.cn": "cn-allow", "api.juejin.cn": "cn-allow",
                  "www.baidu.com": "cn", "www.jd.com": "cn", "www.bilibili.com": "cn",
                  "www.taobao.com": "cn", "www.qq.com": "cn", "api.deepseek.com": "cn",
+                 "lf3-package.vlabstatic.com": "cn",
                  "api.openai.com": "ai", "api.anthropic.com": "ai", "openrouter.ai": "ai",
                  "cursor.com": "ai", "api2.cursor.sh": "ai", "perplexity.ai": "ai",
                  "gemini.google.com": "google-ai", "generativelanguage.googleapis.com": "google-ai",
@@ -36,7 +37,9 @@ class RulesTest(unittest.TestCase):
     def test_unknown_and_keyword_lookalikes_stay_proxy(self):
         for host in ["random-service.invalid", "unrelated-baidu-check.invalid",
                      "baidu.com.attacker.invalid", "openai.com.attacker.invalid",
-                     "unknown-service.com.cn", "203.0.113.123", "2001:db8::123"]:
+                     "unknown-service.com.cn", "203.0.113.123", "2001:db8::123",
+                     "unrelated.vlabstatic.com", "sub.lf3-package.vlabstatic.com",
+                     "lf3-package.vlabstatic.com.attacker.invalid"]:
             with self.subTest(host=host):
                 self.assertEqual(rules.explain(host, self.groups)[0], "final")
 
