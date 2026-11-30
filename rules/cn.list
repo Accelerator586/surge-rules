@@ -4,6 +4,10 @@ DOMAIN-SUFFIX,aliyun.com
 DOMAIN-SUFFIX,bilibili.com
 DOMAIN-SUFFIX,qidian.com
 
+# Jianying macOS installer package host, observed in its download connection.
+# Keep this exact; do not allow the entire shared CDN suffix.
+DOMAIN,lf3-package.vlabstatic.com
+
 # Xiaomi accounts, HyperConnect, device APIs, push, and service resources.
 # Keep these explicit additions even when the upstream domestic list changes.
 DOMAIN-SUFFIX,mi.com
