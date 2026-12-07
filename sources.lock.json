@@ -6,7 +6,7 @@
       "id": "cn",
       "url": "https://ruleset.skk.moe/List/non_ip/domestic.conf",
       "snapshot": "vendor/sukka/domestic.conf",
-      "sha256": "33346c9173e9af4230d654eec45c37154c17e8d0240977eb853f535abce3858e",
+      "sha256": "2db55c064ee39f3dbde572d995939efb75e75444a8a8318618318d52747c709d",
       "initial_snapshot_url": "https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/fa49240ecc8567c79319ff347e8cd04c9b940939/List/non_ip/domestic.conf",
       "minimum_domains": 100
     },
@@ -14,7 +14,7 @@
       "id": "ai",
       "url": "https://ruleset.skk.moe/List/non_ip/ai.conf",
       "snapshot": "vendor/sukka/ai.conf",
-      "sha256": "055e56209c88a9306be210813e9e3ef175fdff4b90aaf05768953673bfbc9aea",
+      "sha256": "235c63db85c703a8d9ba0296d0cdd25a6d9cec536a28205d1e10d4f30d2fd8f9",
       "initial_snapshot_url": "https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/fa49240ecc8567c79319ff347e8cd04c9b940939/List/non_ip/ai.conf",
       "minimum_domains": 15
     },
@@ -22,7 +22,7 @@
       "id": "apple",
       "url": "https://ruleset.skk.moe/List/non_ip/apple_services.conf",
       "snapshot": "vendor/sukka/apple.conf",
-      "sha256": "9c32e8eb6e1d334a85b972791a0afc4b0fc81f57d3a80902a50c9168269f7602",
+      "sha256": "b667482fb6d54a362d366f64c8cbc7156666e86a6c3d4e78ebd5d902bfd049a9",
       "initial_snapshot_url": "https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/fa49240ecc8567c79319ff347e8cd04c9b940939/List/non_ip/apple_services.conf",
       "minimum_domains": 5
     }
