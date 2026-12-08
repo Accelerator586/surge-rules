@@ -1,10 +1,12 @@
-# Gemini / NotebookLM routing
+# Google AI routing
 
-`dist/google-ai.list` 将 Gemini、NotebookLM 和 Gemini 开发服务分到 `Gemini` 策略，先于通用 `AI-Services` 和 `Proxy` 规则。节点与地区选择只在本机维护；可在本机设置 `Gemini = select, <preferred proxy>, <alternate proxy>`。
+`dist/google-ai.list` 将 Gemini、NotebookLM、Antigravity、Stitch 和 Gemini 开发服务分到 `Gemini` 策略，先于通用 `AI-Services` 和 `Proxy` 规则。节点与地区选择只在本机维护；可在本机设置 `Gemini = select, <preferred proxy>, <alternate proxy>`。
 
 主站能打开不代表消息接口可用。`gemini.google.com` 与 `geminiweb-pa.clients6.google.com` 若走不同出口，可能出现页面可打开但发送消息失败。NotebookLM 同时覆盖 `notebooklm.google`、`notebooklm.google.com`、`notebook.google.com` 等入口，以及专用 API 域名。只验证入口 HTTP 状态不能作为完整使用验证。
 
 ## 来源
+
+Stitch 的公开入口为 [stitch.google.com](https://stitch.google.com/) 和 [stitch.withgoogle.com](https://stitch.withgoogle.com/)。2026-12-08 的实际连接确认两个入口原先落入通用代理；保持同一账号，将两个入口切到既有 Google AI 出口后，用户确认地区限制消失、可以正常使用。仅加入这两个精确主机，不扩大为整个 `google.com` 或 `withgoogle.com` 后缀。这次确认不代表已覆盖所有 Stitch API、MCP 或未来的新接口，也不保证某个出口始终满足服务地区要求。
 
 Antigravity 的主站、专用 API 与 Google AI 编程后端也进入同一分组。实际连接确认其 `language_server` 使用 `aicode.googleapis.com` 和 `daily-cloudcode-pa.googleapis.com`，应用日志还记录了 `jetski-webchannel.googleapis.com`。这些请求先前落到通用代理出口，与 Gemini 分组选定的出口不同。共享的登录和 Play 接口仍保持原有分类。
 
