@@ -48,7 +48,8 @@ class RulesTest(unittest.TestCase):
                      "notebooklm.google.com", "notebooklm-pa.googleapis.com",
                      "notebooklm.googleapis.com", "labstailwind.pa.googleapis.com",
                      "aistudio.google.com", "alkalimakersuite-pa.clients6.google.com",
-                     "generativelanguage.googleapis.com"]:
+                     "generativelanguage.googleapis.com", "stitch.google.com",
+                     "stitch.withgoogle.com"]:
             with self.subTest(host=host):
                 self.assertEqual(rules.explain(host, self.groups)[0], "google-ai")
         for host in ["antigravity.google", "api.antigravity.google",
@@ -60,7 +61,9 @@ class RulesTest(unittest.TestCase):
             with self.subTest(host=host):
                 self.assertEqual(rules.explain(host, self.groups)[0], "google-ai")
         for host in ["www.google.com", "unrelated.clients6.google.com",
-                     "unrelated.googleapis.com", "chatgpt.com", "claude.ai"]:
+                     "unrelated.googleapis.com", "chatgpt.com", "claude.ai",
+                     "unrelated.withgoogle.com", "sub.stitch.withgoogle.com",
+                     "sub.stitch.google.com", "stitch.google.com.attacker.invalid"]:
             with self.subTest(host=host):
                 self.assertNotEqual(rules.explain(host, self.groups)[0], "google-ai")
         self.assertEqual(rules.explain("notebook.google.com.attacker.invalid", self.groups)[0], "final")
