@@ -95,6 +95,8 @@ python3 -m unittest discover -s tests -v
 
 ## 维护请求
 
+Bilibili 视频分片重定向到外部 CDN 的补充规则及验证范围，见 [视频 CDN 说明](docs/BILIBILI.md)。
+
 小米账号、互联和设备服务进入 CN。macOS“小米互联服务”的整个应用直连例外及其作用范围，见 [小米服务说明](docs/XIAOMI.md)。
 
 微信主程序、内置网页、小程序和辅助进程整体通过 CN 的本机例外，见 [微信服务说明](docs/WECHAT.md)。

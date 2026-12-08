@@ -33,6 +33,18 @@ class RulesTest(unittest.TestCase):
             with self.subTest(host=host):
                 self.assertEqual(rules.explain(host, self.groups)[0], expected)
 
+    def test_bilibili_redirect_cdns_use_cn_without_allowing_parent_domains(self):
+        for host in ["www.bilibili.com", "api.bilibili.com",
+                     "upos-sz-mirrorhwo1.bilivideo.com", "txl6.nexitech.cn",
+                     "video-node.edge.mountaintoys.cn", "another-node.edge.mountaintoys.cn"]:
+            with self.subTest(host=host):
+                self.assertEqual(rules.explain(host, self.groups)[0], "cn")
+        for host in ["nexitech.cn", "unrelated.nexitech.cn", "mountaintoys.cn",
+                     "unrelated.mountaintoys.cn", "otheredge.mountaintoys.cn",
+                     "edge.mountaintoys.cn.attacker.invalid"]:
+            with self.subTest(host=host):
+                self.assertEqual(rules.explain(host, self.groups)[0], "final")
+
     def test_unknown_and_keyword_lookalikes_stay_proxy(self):
         for host in ["random-service.invalid", "unrelated-baidu-check.invalid",
                      "baidu.com.attacker.invalid", "openai.com.attacker.invalid",
