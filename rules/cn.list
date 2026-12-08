@@ -37,3 +37,8 @@ DOMAIN-SUFFIX,wechatpay.com
 DOMAIN-SUFFIX,weixin.com
 DOMAIN-SUFFIX,weixinbridge.com
 DOMAIN-SUFFIX,weixinsxy.com
+
+# Bilibili video CDN redirects observed in the Chrome player.
+# Exact legacy host; dynamic video nodes only under the edge subdomain.
+DOMAIN,txl6.nexitech.cn
+DOMAIN-SUFFIX,edge.mountaintoys.cn
