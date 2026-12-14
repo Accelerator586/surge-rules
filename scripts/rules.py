@@ -9,11 +9,17 @@ from pathlib import Path
 import re
 import sys
 import urllib.request
+import io
+import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 TYPES = {"DOMAIN", "DOMAIN-SUFFIX"}
 # Service groups precede the general proxy override, and all precede CN.
-ORDER = ["cn-allow", "proxy-allow", "reject", "google-ai", "ai", "apple", "parsec", "encrypted-sni", "proxy", "cn"]
+ORDER = ["cn-allow", "google-allow", "proxy-allow", "reject", "google-ai", "google", "ai", "apple", "parsec", "encrypted-sni", "proxy", "cn"]
+# Brand TLDs owned by Google, never general registries such as .app or .dev.
+GOOGLE_TLDS = {"android", "chrome", "dclk", "gbiz", "gle", "gmail", "goog", "google", "guge",
+               "hangout", "nexus", "youtube", "xn--flw351e", "xn--qcka1pmc"}
+GOOGLE_ARCHIVE = "https://codeload.github.com/v2fly/domain-list-community/tar.gz/refs/heads/master"
 
 
 def read_json(path):
@@ -68,15 +74,17 @@ def parse(text, *, group, policy, upstream=False):
             raise ValueError(f"{group}:{number}: Forbidden rule type: {kind}")
         if len(parts) != 2:
             raise ValueError(f"{group}:{number}: Expected TYPE,domain; no policy or flags")
-        if group == "proxy-allow" and kind != "DOMAIN":
+        if group in {"proxy-allow", "google-allow"} and kind != "DOMAIN":
             raise ValueError(f"{group}:{number}: Pre-adblock proxy exceptions require exact DOMAIN rules")
         name = parts[1].rstrip(".").lower().encode("idna").decode("ascii")
-        if name == policy["ignored_source_domain"] or name in excluded:
+        ignored = {policy["ignored_source_domain"], *policy.get("ignored_source_domains", [])}
+        if name in ignored or name in excluded:
             if not upstream:
                 raise ValueError(f"{group}:{number}: Excluded domain: {name}")
             skipped["EXCLUDED"] += 1
             continue
-        name = domain(name)
+        if not (group == "google" and kind == "DOMAIN-SUFFIX" and name in GOOGLE_TLDS):
+            name = domain(name)
         result.add((kind, name))
     return result, dict(sorted(skipped.items()))
 
@@ -95,7 +103,7 @@ def collect(root=ROOT):
     recorded = [domain(host) for entry in evidence["entries"] for host in entry["hosts"]]
     if evidence.get("schema") != 1 or not recorded or len(recorded) != len(set(recorded)):
         raise ValueError("Invalid or duplicate developer-domain evidence")
-    published = {name for _, name in groups["proxy-allow"]}
+    published = {name for group in ["proxy-allow", "google-allow"] for _, name in groups[group]}
     if not published or published != set(recorded):
         raise ValueError("Developer domains and evidence registry differ; update developer-sources.json")
     if any(not entry.get("evidence") or not entry.get("references") for entry in evidence["entries"]):
@@ -107,8 +115,11 @@ def collect(root=ROOT):
         data = path.read_bytes()
         if digest(data) != source["sha256"]:
             raise ValueError(f"Source integrity mismatch: {source['snapshot']}")
-        rules, skipped = parse(data.decode("utf-8"), group=source["id"],
-                               policy=policy, upstream=True)
+        if source.get("format") == "v2fly-google":
+            rules, skipped = parse_google_bundle(data, policy)
+        else:
+            rules, skipped = parse(data.decode("utf-8"), group=source["id"],
+                                   policy=policy, upstream=True)
         if len(rules) < source["minimum_domains"]:
             raise ValueError(f"Source unexpectedly empty/small: {source['id']}")
         groups[source["id"]].update(rules)
@@ -116,6 +127,9 @@ def collect(root=ROOT):
                                 "accepted": len(rules), "skipped": skipped}
     if not groups["cn"] or not groups["ai"]:
         raise ValueError("Missing positive controls: CN and AI must be nonempty")
+    if not all(any(matches(name, rule) for rule in groups["google"])
+               for _, name in groups["google-allow"]):
+        raise ValueError("Google exceptions must belong to the Google source family")
     return policy, groups, audit
 
 
@@ -146,7 +160,7 @@ def render(root=ROOT):
                                           "source_audit": audit})
     base = f"https://raw.githubusercontent.com/{policy['repository']}/main/dist"
     lines = ["# Insert into your existing [Rule] section; keep private LAN/home rules locally.",
-             "# Put cn-allow.list and proxy-allow.list BEFORE any external advertising rules.",
+             "# Put cn-allow.list, google-allow.list and proxy-allow.list BEFORE any external advertising rules.",
              "# Put the remaining subscriptions AFTER external advertising rules.",
              "# Keep the existing Figma-specific rules before these general service rules."]
     for group in ORDER:
@@ -185,16 +199,90 @@ def build(root=ROOT, check=False):
 
 
 def download(url):
-    if not url.startswith("https://ruleset.skk.moe/List/non_ip/"):
+    is_google = url == GOOGLE_ARCHIVE
+    if not is_google and not url.startswith("https://ruleset.skk.moe/List/non_ip/"):
         raise ValueError(f"Unapproved source URL: {url}")
     request = urllib.request.Request(url, headers={"User-Agent": "surge-rules-maintainer/1"})
     with urllib.request.urlopen(request, timeout=40) as response:
-        if not response.geturl().startswith("https://ruleset.skk.moe/"):
+        prefix = "https://codeload.github.com/v2fly/domain-list-community/" if is_google else "https://ruleset.skk.moe/"
+        if not response.geturl().startswith(prefix):
             raise ValueError("Unexpected upstream redirect")
         data = response.read(2_000_001)
     if not data or len(data) > 2_000_000:
         raise ValueError("Empty or oversized upstream response")
     return data
+
+
+def google_dependencies(files):
+    """Resolve only plain include:name edges; fail closed on new include semantics."""
+    selected, visiting = {}, set()
+    def visit(name):
+        if not re.fullmatch(r"[a-z0-9-]+", name) or name not in files:
+            raise ValueError(f"Missing/invalid Google include: {name}")
+        if name in visiting:
+            raise ValueError("Circular Google include")
+        if name in selected:
+            return
+        visiting.add(name)
+        selected[name] = files[name]
+        for raw in files[name].splitlines():
+            line = raw.split("#", 1)[0].strip()
+            if line.startswith("include:"):
+                if not re.fullmatch(r"include:[a-z0-9-]+", line):
+                    raise ValueError(f"Unsupported Google include: {line}")
+                visit(line.partition(":")[2])
+        visiting.remove(name)
+    visit("google")
+    return dict(sorted(selected.items()))
+
+
+def parse_google_bundle(data, policy):
+    bundle = json.loads(data)
+    if bundle.get("schema") != 1:
+        raise ValueError("Unknown Google source format")
+    files = google_dependencies(bundle["files"])
+    if set(files) != set(bundle["files"]):
+        raise ValueError("Unreferenced Google source files")
+    lines, skipped = [], Counter()
+    for text in files.values():
+        for raw in text.splitlines():
+            line = raw.split("#", 1)[0].strip()
+            if not line:
+                continue
+            value = line.split()[0]  # @cn/@ads classify domains, never select DIRECT.
+            if value.startswith("include:"):
+                continue
+            if value.startswith("regexp:"):
+                skipped["REGEXP"] += 1
+                continue
+            if ":" not in value:
+                kind, name = "DOMAIN-SUFFIX", value
+            elif value.startswith("full:"):
+                kind, name = "DOMAIN", value[5:]
+            elif value.startswith("domain:"):
+                kind, name = "DOMAIN-SUFFIX", value[7:]
+            else:
+                raise ValueError(f"Unsupported Google source rule: {value}")
+            # Fail rather than silently swallowing a future overly broad TLD.
+            lines.append(f"{kind},{name}")
+    rules, other = parse("\n".join(lines), group="google", policy=policy, upstream=True)
+    skipped.update(other)
+    return rules, dict(sorted(skipped.items()))
+
+
+def source_snapshot(source):
+    data = download(source["url"])
+    if source.get("format") != "v2fly-google":
+        return data
+    files = {}
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+        for entry in archive:
+            parts = entry.name.split("/")
+            if entry.isfile() and len(parts) == 3 and parts[1] == "data":
+                if entry.size > 500_000:
+                    raise ValueError("Oversized Google source file")
+                files[parts[2]] = archive.extractfile(entry).read().decode("utf-8")
+    return dump_json({"schema": 1, "files": google_dependencies(files)}).encode("utf-8")
 
 
 def update(root=ROOT):
@@ -207,7 +295,8 @@ def update(root=ROOT):
         staged = Path(tmp) / "rules"
         shutil.copytree(root, staged, ignore=shutil.ignore_patterns(".git", "__pycache__"))
         for source in lock["sources"]:
-            data = download(source["url"])
+            data = source_snapshot(source)
+            (staged / source["snapshot"]).parent.mkdir(parents=True, exist_ok=True)
             (staged / source["snapshot"]).write_bytes(data)
             source["sha256"] = digest(data)
         (staged / "sources.lock.json").write_text(dump_json(lock))

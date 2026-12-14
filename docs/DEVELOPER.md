@@ -1,6 +1,6 @@
 # 开发者控制台、登录和数据接口
 
-`rules/proxy-allow.list` 是开发者服务的精确域名列表，引用时交给独立 Developer 分组，并放在外部广告规则之前。当前覆盖 42 个域名，每个域名的公开来源或主机名级运行证据保存在 `developer-sources.json`。
+Google 的 36 个精确例外位于 `rules/google-allow.list`，交给 Google 分组；三星等其他开发服务继续由 `rules/proxy-allow.list` 交给 Developer。两个订阅都放在广告前，Google 例外必须先于 Developer。旧的 proxy-allow 保留全部 42 个域名以兼容旧客户端；新配置中 Google 先命中 Google 分组。每个域名的公开来源或主机名级运行证据保存在 `developer-sources.json`。
 
 ## 覆盖范围
 
@@ -16,17 +16,19 @@
 
 ```ini
 [Proxy Group]
+Google = select, SG-Hy2, SG-Direct
 Developer = select, Master-Router
 
 [Rule]
 # 保留必要的本机/私人规则和已有的应用级例外。
+RULE-SET,https://raw.githubusercontent.com/Accelerator586/surge-rules/main/dist/google-allow.list,Google,no-resolve,update-interval=3600
 RULE-SET,https://raw.githubusercontent.com/Accelerator586/surge-rules/main/dist/proxy-allow.list,Developer,no-resolve,update-interval=3600
 # 外部广告规则和普通服务规则放在后面。
 ```
 
 以上是配置片段，需合入已有分组和规则。主线路切换时 Developer 默认跟随；也可给 Developer 单独增加已有的代理节点选项。旧配置继续使用 Proxy 策略也保持兼容。
 
-此前明确指定“整个微信/小米互联应用直连”的进程例外仍可保留在前面。因此，从微信内置网页打开控制台仍遵守微信的应用级选择；系统浏览器中的开发者请求使用 Developer。
+当前用户选择 Google 服务统一走新加坡。本机的微信／小米／ToDesk 进程 CN 例外增加 Google 域名排除条件，使 Google 请求继续进入广告检查和 Google 分类；其他应用流量仍走 CN。
 
 ## 验证及限制
 
