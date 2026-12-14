@@ -9,9 +9,11 @@
 | 文件 | Surge 分组 | 用途 |
 | --- | --- | --- |
 | `dist/cn-allow.list` | `CN` | 已确认的广告误拦截例外，放在外部广告规则前 |
+| `dist/google-allow.list` | `Google` | 36 个已审核的 Google 控制台／API 精确例外，先于广告和旧 Developer 规则 |
 | `dist/proxy-allow.list` | `Developer` | 开发控制台、登录及数据 API 的精确代理例外，放在外部广告规则前 |
 | `dist/reject.list` | `REJECT` | 少量个人广告拦截补充 |
-| `dist/google-ai.list` | `Gemini` | Gemini、NotebookLM、Antigravity 及 Gemini 开发服务的入口、静态资源和专用 API，先于通用 AI 分类 |
+| `dist/google-ai.list` | `Google` | Gemini、NotebookLM、Antigravity 及 Gemini 开发服务的入口、静态资源和专用 API，先于通用 AI 分类 |
+| `dist/google.list` | `Google` | Google 全家桶域名：Cloud、Payments、登录、Firebase、下载、Gmail、YouTube 等，放在广告之后、AI／Proxy／CN 之前 |
 | `dist/ai.list` | `AI-Services` | AI 服务及已有的 Discord / Midjourney 分类 |
 | `dist/apple.list` | `Apple` | Apple 服务 |
 | `dist/parsec.list` | `Parsec` | Parsec 服务 |
@@ -19,7 +21,7 @@
 | `dist/proxy.list` | `Proxy` | 通用代理例外，防止被后面的 CN 规则放行 |
 | `dist/cn.list` | `CN` | 已知国内服务的域名与域名后缀 |
 
-发布列表只包含 `DOMAIN` 和 `DOMAIN-SUFFIX`。不发布关键词、整进程直连、GEOIP、ASN、IP 地址段或嵌套远程订阅规则。单标签顶级域、宽泛的 `com.cn` 等公共后缀以及部分共享云平台后缀也被排除。具体排除项见 `policy.json`。
+发布列表只包含 `DOMAIN` 和 `DOMAIN-SUFFIX`。不发布关键词、整进程直连、GEOIP、ASN、IP 地址段或嵌套远程订阅规则。除明确审核的 Google 自有品牌顶级域（如 `.google`、`.goog`）外，单标签顶级域、宽泛的 `com.cn` 等公共后缀以及部分共享云平台后缀也被排除。具体排除项见 `policy.json`。
 
 这是偏保守的直连白名单。域名遗漏会走最终代理；它不承诺所有国内站点均直连，也不根据请求发生时的 IP 所在地推断服务归属。
 
@@ -27,13 +29,13 @@
 
 1. 保留本机的 `[Proxy]` 和 `[Proxy Group]`，确认存在上表的分组。分组的直连/代理选择仍由本机控制。
 2. 保留本机的局域网、回家网段和私人例外；IP 规则引用保持 `no-resolve`。
-3. 将 `dist/surge-rules.conf` 中的规则加入现有 `[Rule]`。其中 `cn-allow.list` 和 `proxy-allow.list` 必须放在所有外部广告规则之前，其他订阅放在外部广告规则之后。它是规则片段，不是完整配置，也不能作为模块导入。
+3. 将 `dist/surge-rules.conf` 中的规则加入现有 `[Rule]`。其中 `cn-allow.list`、`google-allow.list` 和 `proxy-allow.list` 必须放在所有外部广告规则之前，其他订阅放在外部广告规则之后。它是规则片段，不是完整配置，也不能作为模块导入。
 4. 保留现有 Figma 专属规则，并放在通用代理/CN 规则之前。移除被替换的旧 CN/AI/Apple 订阅，以免旧的宽泛直连规则继续抢先命中。
 5. `[Rule]` 只有一个最后的 `FINAL,Proxy,dns-failed`。使用规则模式。
 
 `Developer` 默认跟随主线路，例如在 `[Proxy Group]` 中加入 `Developer = select, Master-Router`。旧配置如果仍将 `proxy-allow.list` 指向 Proxy，也能继续读取同一份域名列表；要独立切换开发者出口时，增加 Developer 分组并修改引用处的策略。
 
-`Gemini` 独立选择适用的代理出口，例如 `Gemini = select, <preferred proxy>, <alternate proxy>`。主站与消息 API 应统一使用这个分组。已有配置新增订阅前需先创建 `Gemini` 分组，详见 [Google AI 服务说明](docs/GOOGLE-AI.md)。
+`Google` 统一选择新加坡出口，例如 `Google = select, SG-Hy2, SG-Direct`。`google-allow.list` 必须先于 `proxy-allow.list`，这样旧 Developer 精确规则不会抢走 Google 请求。`google-ai.list` 与 `google.list` 都指向 Google；旧的 Gemini／Google-Downloads 分组可改为 `select, Google`，以保留组名并统一出口。详见 [Google 分流说明](docs/GOOGLE.md)。
 
 订阅文件基址：
 
@@ -45,7 +47,7 @@
 RULE-SET,https://raw.githubusercontent.com/Accelerator586/surge-rules/main/dist/cn.list,CN,no-resolve,update-interval=3600
 ```
 
-完整广告拦截并未包含在仅有少量补充的 `reject.list` 中。可继续单独订阅一套广告主规则，放在 `cn-allow.list` / `proxy-allow.list` 之后、其他服务规则之前，并避免同时堆叠多套广告主规则。仅将已确认的误拦截域名放入前置例外，不要将整个 CN 集合或 Google 全部服务移到广告规则前。`proxy-allow.list` 只接受精确的 DOMAIN 规则。仓库不启用 MITM，也不修改本机的解密设置。
+完整广告拦截并未包含在仅有少量补充的 `reject.list` 中。可继续单独订阅一套广告主规则，放在 `cn-allow.list` / `google-allow.list` / `proxy-allow.list` 之后、其他服务规则之前，并避免同时堆叠多套广告主规则。仅将已确认的误拦截域名放入前置例外，不要将整个 CN 集合或 Google 全部服务移到广告规则前。`google-allow.list` 和 `proxy-allow.list` 只接受精确的 DOMAIN 规则。仓库不启用 MITM，也不修改本机的解密设置。
 
 `dist/validation.conf` 仅用于 Surge 语法检查。它将所有组指向 DIRECT，不能用作生产代理配置。
 
@@ -77,7 +79,7 @@ python3 scripts/rules.py explain unrelated-baidu-check.invalid
 
 ## 上游维护
 
-- `vendor/sukka/` 保存实际采用的原始字节；`sources.lock.json` 保存 SHA-256、来源和初始版本。
+- `vendor/sukka/` 保存 Sukka 原始快照，`vendor/v2fly/google.json` 保存递归 Google 子列表的原始文本；`sources.lock.json` 保存 SHA-256、来源和初始版本。
 - `scripts/rules.py build` 完全离线，先验证原始文件哈希，再提取允许的域名类型、过滤、去重并生成发布文件。
 - 每周一北京时间 06:17，GitHub Actions 尝试读取上游，运行检查，再创建或更新 `automation/upstream-update` 分支的 PR。有变化才提案，下载/校验失败则任务失败并保留 main 的旧版本。
 - **不自动合并。** 更新报告完整列出新增和删除的规则。CN 新增条目扩大直连范围，须重点审阅。
@@ -95,6 +97,8 @@ python3 -m unittest discover -s tests -v
 
 ## 维护请求
 
+Bilibili 视频分片重定向到外部 CDN 的补充规则及验证范围，见 [视频 CDN 说明](docs/BILIBILI.md)。
+
 小米账号、互联和设备服务进入 CN。macOS“小米互联服务”的整个应用直连例外及其作用范围，见 [小米服务说明](docs/XIAOMI.md)。
 
 微信主程序、内置网页、小程序和辅助进程整体通过 CN 的本机例外，见 [微信服务说明](docs/WECHAT.md)。
@@ -107,4 +111,4 @@ Firebase / Google Analytics、Google Play Console、Galaxy Store Seller Portal �
 
 ## 来源与许可
 
-通用域名来源于 Sukka 及贡献者维护的 [SukkaW/Surge](https://github.com/SukkaW/Surge)，本仓库对数据进行了过滤和补充。许可及具体修改见 `LICENSE` 和 `NOTICE.md`。本项目不暗示上游作者认可个人分流策略。
+Google 域名来自 MIT 许可的 [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community/tree/master/data)。通用域名来源于 Sukka 及贡献者维护的 [SukkaW/Surge](https://github.com/SukkaW/Surge)，本仓库对数据进行了过滤和补充。许可及具体修改见 `LICENSE` 和 `NOTICE.md`。本项目不暗示上游作者认可个人分流策略。

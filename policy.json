@@ -3,27 +3,31 @@
   "repository": "Accelerator586/surge-rules",
   "groups": [
     "cn-allow",
+    "google-allow",
     "proxy-allow",
-    "google-ai",
-    "proxy",
     "reject",
+    "google-ai",
+    "google",
     "ai",
     "apple",
     "parsec",
     "encrypted-sni",
+    "proxy",
     "cn"
   ],
   "policies": {
     "cn-allow": "CN",
     "proxy-allow": "Developer",
-    "google-ai": "Gemini",
+    "google-ai": "Google",
     "proxy": "Proxy",
     "reject": "REJECT",
     "ai": "AI-Services",
     "apple": "Apple",
     "parsec": "Parsec",
     "encrypted-sni": "EncryptedSNI",
-    "cn": "CN"
+    "cn": "CN",
+    "google": "Google",
+    "google-allow": "Google"
   },
   "exclude": {
     "cn": [
@@ -47,5 +51,8 @@
       "api.github.com"
     ]
   },
-  "ignored_source_domain": "7h15.ru1353t.1s.m4d3.by.5ukk4w.skk.moe"
+  "ignored_source_domain": "7h15.ru1353t.1s.m4d3.by.5ukk4w.skk.moe",
+  "ignored_source_domains": [
+    "7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"
+  ]
 }

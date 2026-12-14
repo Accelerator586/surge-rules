@@ -115,6 +115,7 @@ DOMAIN-SUFFIX,amemv.com
 DOMAIN-SUFFIX,anjuke.com
 DOMAIN-SUFFIX,anticheatexpert.com
 DOMAIN-SUFFIX,antpcdn.com
+DOMAIN,app.jianguoyun.com
 DOMAIN,app.viayoo.com
 DOMAIN-SUFFIX,appsimg.com
 DOMAIN-SUFFIX,aqara.cn
@@ -199,6 +200,7 @@ DOMAIN-SUFFIX,cdn-go.cn
 DOMAIN-SUFFIX,cdngslb.com
 DOMAIN-SUFFIX,cdnjtzy.com
 DOMAIN,cdnstatic.tencentcs.com
+DOMAIN,challenges.cloudflare-cn.com
 DOMAIN-SUFFIX,changyan.com
 DOMAIN-SUFFIX,chaoxing.com
 DOMAIN-SUFFIX,chaoxingv.com
@@ -237,6 +239,7 @@ DOMAIN-SUFFIX,codehub.cn
 DOMAIN-SUFFIX,coding.me
 DOMAIN-SUFFIX,coding.net
 DOMAIN-SUFFIX,coloros.com
+DOMAIN,comet.jianguoyun.com
 DOMAIN,config.ubnt.com
 DOMAIN-SUFFIX,coolapk.com
 DOMAIN-SUFFIX,coolapkmarket.com
@@ -277,6 +280,7 @@ DOMAIN-SUFFIX,didiglobal.com
 DOMAIN-SUFFIX,didistatic.com
 DOMAIN-SUFFIX,digicert.cn
 DOMAIN-SUFFIX,dingtalk.com
+DOMAIN-SUFFIX,dittocdn.com
 DOMAIN-SUFFIX,dizzylab.net
 DOMAIN-SUFFIX,dl.bscstorage.net
 DOMAIN-SUFFIX,dl.delivery.mp.microsoft.com
@@ -324,6 +328,7 @@ DOMAIN-SUFFIX,eastmoney.com
 DOMAIN-SUFFIX,eatuo.com
 DOMAIN-SUFFIX,ebay.cn
 DOMAIN-SUFFIX,edge-byted.com
+DOMAIN-SUFFIX,edge.mountaintoys.cn
 DOMAIN-SUFFIX,ele.me
 DOMAIN-SUFFIX,elemecdn.com
 DOMAIN-SUFFIX,elseviercdn.cn
@@ -365,6 +370,7 @@ DOMAIN-SUFFIX,gitee.com
 DOMAIN-SUFFIX,gitee.io
 DOMAIN-SUFFIX,godic.net
 DOMAIN-SUFFIX,goofish.com
+DOMAIN-SUFFIX,goproxy.cn
 DOMAIN-SUFFIX,gorouter.info
 DOMAIN-SUFFIX,gotokeep.com
 DOMAIN,gstore.val.manlaxy.com
@@ -495,6 +501,7 @@ DOMAIN-SUFFIX,leleketang.com
 DOMAIN-SUFFIX,lenovomm.com
 DOMAIN-SUFFIX,letvimg.com
 DOMAIN-SUFFIX,lf127.net
+DOMAIN,lf3-package.vlabstatic.com
 DOMAIN-SUFFIX,lianjia.com
 DOMAIN-SUFFIX,linkedin.cn
 DOMAIN-SUFFIX,livechina.cn
@@ -677,6 +684,7 @@ DOMAIN-SUFFIX,saxyit.com
 DOMAIN-SUFFIX,segmentfault.com
 DOMAIN-SUFFIX,servicewechat.com
 DOMAIN-SUFFIX,sevencdn.com
+DOMAIN-SUFFIX,shangri-la.com
 DOMAIN-SUFFIX,sharepoint.cn
 DOMAIN-SUFFIX,shifen.com
 DOMAIN-SUFFIX,shyhhema.com
@@ -753,6 +761,7 @@ DOMAIN-SUFFIX,tripcdn.cn
 DOMAIN-SUFFIX,tudou.com
 DOMAIN-SUFFIX,tvmao.com
 DOMAIN-SUFFIX,tvzhe.com
+DOMAIN,txl6.nexitech.cn
 DOMAIN-SUFFIX,uc.cn
 DOMAIN-SUFFIX,uczzd.cn
 DOMAIN-SUFFIX,udache.com

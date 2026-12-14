@@ -1,6 +1,7 @@
 import importlib.util
 import contextlib
 import io
+import tarfile
 from pathlib import Path
 import tempfile
 import shutil
@@ -33,6 +34,18 @@ class RulesTest(unittest.TestCase):
             with self.subTest(host=host):
                 self.assertEqual(rules.explain(host, self.groups)[0], expected)
 
+    def test_bilibili_redirect_cdns_use_cn_without_allowing_parent_domains(self):
+        for host in ["www.bilibili.com", "api.bilibili.com",
+                     "upos-sz-mirrorhwo1.bilivideo.com", "txl6.nexitech.cn",
+                     "video-node.edge.mountaintoys.cn", "another-node.edge.mountaintoys.cn"]:
+            with self.subTest(host=host):
+                self.assertEqual(rules.explain(host, self.groups)[0], "cn")
+        for host in ["nexitech.cn", "unrelated.nexitech.cn", "mountaintoys.cn",
+                     "unrelated.mountaintoys.cn", "otheredge.mountaintoys.cn",
+                     "edge.mountaintoys.cn.attacker.invalid"]:
+            with self.subTest(host=host):
+                self.assertEqual(rules.explain(host, self.groups)[0], "final")
+
     def test_unknown_and_keyword_lookalikes_stay_proxy(self):
         for host in ["random-service.invalid", "unrelated-baidu-check.invalid",
                      "baidu.com.attacker.invalid", "openai.com.attacker.invalid",
@@ -41,13 +54,14 @@ class RulesTest(unittest.TestCase):
                 self.assertEqual(rules.explain(host, self.groups)[0], "final")
 
     def test_google_ai_pages_redirects_and_message_apis_share_one_policy(self):
-        self.assertEqual(self.policy["policies"]["google-ai"], "Gemini")
+        self.assertEqual(self.policy["policies"]["google-ai"], "Google")
         for host in ["gemini.google.com", "gemini.gstatic.com", "gemini.google",
                      "geminiweb-pa.clients6.google.com", "geminiweb-pa.clients.google.com",
                      "notebook.google.com", "notebook.google", "notebooklm.google",
                      "notebooklm.google.com", "notebooklm-pa.googleapis.com",
                      "notebooklm.googleapis.com", "labstailwind.pa.googleapis.com",
                      "aistudio.google.com", "alkalimakersuite-pa.clients6.google.com",
+                     "stitch.google.com", "stitch.withgoogle.com",
                      "generativelanguage.googleapis.com"]:
             with self.subTest(host=host):
                 self.assertEqual(rules.explain(host, self.groups)[0], "google-ai")
@@ -128,7 +142,7 @@ class RulesTest(unittest.TestCase):
                          "analyticsreporting.googleapis.com"]
         for host in console_hosts:
             groups["reject"].add(("DOMAIN-SUFFIX", host))
-            self.assertEqual(rules.explain(host, groups)[0], "proxy-allow")
+            self.assertEqual(rules.explain(host, groups)[0], "google-allow")
         groups["reject"].add(("DOMAIN-SUFFIX", "google-analytics.com"))
         self.assertEqual(rules.explain("www.google-analytics.com", groups)[0], "reject")
         self.assertEqual(rules.explain("sub.analytics.google.com", groups)[0], "reject")
@@ -151,7 +165,8 @@ class RulesTest(unittest.TestCase):
         for host in cases:
             groups["reject"].add(("DOMAIN-SUFFIX", host))
             with self.subTest(host=host):
-                self.assertEqual(rules.explain(host, groups)[0], "proxy-allow")
+                expected = "proxy-allow" if host.endswith(("samsung.com", "samsungapps.com")) else "google-allow"
+                self.assertEqual(rules.explain(host, groups)[0], expected)
         for host in ["random.analytics.invalid", "seller.samsungapps.com.attacker.invalid"]:
             self.assertEqual(rules.explain(host, groups)[0], "final")
         self.assertEqual(rules.explain("pagead2.googlesyndication.com", groups)[0], "reject")
@@ -164,6 +179,69 @@ class RulesTest(unittest.TestCase):
                 f.write("\nDOMAIN,unreviewed.example.com\n")
             with self.assertRaisesRegex(ValueError, "evidence registry differ"):
                 rules.collect(root)
+
+    def test_google_family_uses_google_after_adblock(self):
+        self.assertEqual(self.policy["policies"]["google"], "Google")
+        self.assertEqual(self.policy["policies"]["google-allow"], "Google")
+        for host in ["console.cloud.google.com", "cloudconsole-pa.clients6.google.com",
+                     "payments.google.com", "wallet.google.com", "www.google.com.hk",
+                     "dl.google.com", "maven.google.com", "storage.googleapis.com",
+                     "pub.dev", "dart.dev", "flutter.dev", "www.youtube.com",
+                     "rr1.googlevideo.com", "fonts.googleapis.com", "fonts.gstatic.cn",
+                     "www.gstatic.cn", "api.service.goog", "registry.google",
+                     "fcm.googleapis.com", "example.firebaseapp.com", "example.web.app"]:
+            with self.subTest(host=host):
+                group = rules.explain(host, self.groups)[0]
+                self.assertIn(group, {"google", "google-allow", "google-ai"})
+                self.assertEqual(self.policy["policies"][group], "Google")
+        groups = {g: set(v) for g, v in self.groups.items()}
+        groups["reject"].add(("DOMAIN-SUFFIX", "google-analytics.com"))
+        self.assertEqual(rules.explain("www.google-analytics.com", groups)[0], "reject")
+        groups["reject"].add(("DOMAIN", "analytics.google.com"))
+        self.assertEqual(rules.explain("analytics.google.com", groups)[0], "google-allow")
+        for host in ["unrelated.dev", "unrelated.app", "unrelated.cn",
+                     "google.com.attacker.invalid", "notgoogle.com"]:
+            self.assertEqual(rules.explain(host, self.groups)[0], "final")
+        self.assertEqual(rules.explain("lf3-package.vlabstatic.com", self.groups)[0], "cn")
+        for tld in ["app", "dev", "com", "cn"]:
+            with self.assertRaises(ValueError):
+                rules.parse("DOMAIN-SUFFIX," + tld, group="google", policy=self.policy)
+        with self.assertRaises(ValueError):
+            rules.parse("DOMAIN-SUFFIX,google.com", group="google-allow", policy=self.policy)
+
+    def test_google_include_conversion_is_bounded_and_fails_closed(self):
+        bundle = {"schema": 1, "files": {"google": "include:firebase\nexample.com @cn\nfull:only.example.org @ads\nregexp:foo\n",
+                                         "firebase": "firebaseapp.com\n"}}
+        parsed, skipped = rules.parse_google_bundle(rules.dump_json(bundle).encode(), self.policy)
+        self.assertIn(("DOMAIN-SUFFIX", "firebaseapp.com"), parsed)
+        self.assertIn(("DOMAIN", "only.example.org"), parsed)
+        self.assertEqual(skipped, {"REGEXP": 1})
+        for files in [{"google": "include:missing"}, {"google": "include:google"},
+                      {"google": "include:firebase:cn", "firebase": "firebaseapp.com"}]:
+            with self.subTest(files=files), self.assertRaises(ValueError):
+                rules.google_dependencies(files)
+        with self.assertRaises(ValueError):
+            rules.parse_google_bundle(rules.dump_json({"schema": 1, "files": {"google": "keyword:google"}}).encode(), self.policy)
+
+    def test_google_archive_keeps_only_dependency_files_and_filters_source_markers(self):
+        archive = io.BytesIO()
+        with tarfile.open(fileobj=archive, mode="w:gz") as tar:
+            for path, text in {"repo/data/google": "include:firebase\ngoogle.com\n",
+                               "repo/data/firebase": "firebaseapp.com\n",
+                               "repo/data/unrelated": "unrelated.invalid\n"}.items():
+                data = text.encode()
+                info = tarfile.TarInfo(path)
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+        with patch.object(rules, "download", return_value=archive.getvalue()):
+            data = rules.source_snapshot({"format": "v2fly-google", "url": rules.GOOGLE_ARCHIVE})
+        parsed, _ = rules.parse_google_bundle(data, self.policy)
+        self.assertEqual(parsed, {("DOMAIN-SUFFIX", "google.com"), ("DOMAIN-SUFFIX", "firebaseapp.com")})
+        markers = [self.policy["ignored_source_domain"], *self.policy["ignored_source_domains"]]
+        parsed, skipped = rules.parse("DOMAIN,positive.example.com\n" + "\n".join(
+            "DOMAIN," + host for host in markers), group="cn", policy=self.policy, upstream=True)
+        self.assertEqual(parsed, {("DOMAIN", "positive.example.com")})
+        self.assertEqual(skipped, {"EXCLUDED": len(markers)})
 
     def test_build_is_reproducible_and_every_remote_rule_is_no_resolve(self):
         self.assertEqual(rules.render(), rules.render())
@@ -185,7 +263,7 @@ class RulesTest(unittest.TestCase):
             root = Path(temp) / "repo"
             shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
             original = (root / "sources.lock.json").read_bytes()
-            with patch.object(rules, "download", side_effect=[b"DOMAIN,example.com\n", OSError("offline")]):
+            with patch.object(rules, "source_snapshot", side_effect=[b"DOMAIN,example.com\n", OSError("offline")]):
                 with self.assertRaises(OSError):
                     rules.update(root)
             self.assertEqual((root / "sources.lock.json").read_bytes(), original)
@@ -201,7 +279,7 @@ class RulesTest(unittest.TestCase):
             source = rules.read_json(root / "sources.lock.json")["sources"]
             payloads = [(root / item["snapshot"]).read_bytes() for item in source]
             payloads[0] += b"\nDOMAIN-SUFFIX,new-domestic.example.com\n"
-            with patch.object(rules, "download", side_effect=payloads), contextlib.redirect_stdout(io.StringIO()):
+            with patch.object(rules, "source_snapshot", side_effect=payloads), contextlib.redirect_stdout(io.StringIO()):
                 self.assertTrue(rules.update(root))
             rules.build(root, check=True)
             report = (root / "docs/UPSTREAM-UPDATE.md").read_text()
