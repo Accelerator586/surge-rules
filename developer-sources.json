@@ -125,6 +125,18 @@
         "https://firestore.googleapis.com/$discovery/rest?version=v1",
         "https://firebasestorage.googleapis.com/$discovery/rest?version=v1beta"
       ]
+    },
+    {
+      "category": "Crashlytics console browser RPCs",
+      "hosts": [
+        "crashlytics-pa.clients6.google.com",
+        "firebasecrashlytics.clients6.google.com"
+      ],
+      "evidence": "Host-only Chrome connection metadata on 2026-12-15 showed both console RPC hosts rejected by Advertising.list while Crashlytics crash-free statistics, trends, and issue data failed to load. These exact console hosts require the pre-adblock Google policy. No project identifiers, account details, request parameters, cookies, or tokens are recorded.",
+      "references": [
+        "https://console.firebase.google.com/",
+        "https://firebase.google.com/docs/crashlytics"
+      ]
     }
   ]
 }

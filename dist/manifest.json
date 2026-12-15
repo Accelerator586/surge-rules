@@ -2,8 +2,8 @@
   "schema": 1,
   "counts": {
     "cn-allow": 1,
-    "google-allow": 36,
-    "proxy-allow": 42,
+    "google-allow": 38,
+    "proxy-allow": 44,
     "reject": 4,
     "google-ai": 37,
     "google": 1131,

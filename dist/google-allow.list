@@ -8,12 +8,14 @@ DOMAIN,analyticsdata.googleapis.com
 DOMAIN,analyticsreporting.googleapis.com
 DOMAIN,androidpublisher.googleapis.com
 DOMAIN,console.firebase.google.com
+DOMAIN,crashlytics-pa.clients6.google.com
 DOMAIN,firebase.clients6.google.com
 DOMAIN,firebase.google.com
 DOMAIN,firebase.googleapis.com
 DOMAIN,firebaseanalytics.clients6.google.com
 DOMAIN,firebaseanalytics.googleapis.com
 DOMAIN,firebaseappdistribution.googleapis.com
+DOMAIN,firebasecrashlytics.clients6.google.com
 DOMAIN,firebasecrashlytics.googleapis.com
 DOMAIN,firebasedurablelinks-pa.clients6.google.com
 DOMAIN,firebaseextensions.clients6.google.com

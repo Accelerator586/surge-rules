@@ -1,6 +1,6 @@
 # 开发者控制台、登录和数据接口
 
-Google 的 36 个精确例外位于 `rules/google-allow.list`，交给 Google 分组；三星等其他开发服务继续由 `rules/proxy-allow.list` 交给 Developer。两个订阅都放在广告前，Google 例外必须先于 Developer。旧的 proxy-allow 保留全部 42 个域名以兼容旧客户端；新配置中 Google 先命中 Google 分组。每个域名的公开来源或主机名级运行证据保存在 `developer-sources.json`。
+Google 的 38 个精确例外位于 `rules/google-allow.list`，交给 Google 分组；三星等其他开发服务继续由 `rules/proxy-allow.list` 交给 Developer。两个订阅都放在广告前，Google 例外必须先于 Developer。旧的 proxy-allow 保留全部 44 个域名以兼容旧客户端；新配置中 Google 先命中 Google 分组。每个域名的公开来源或主机名级运行证据保存在 `developer-sources.json`。
 
 ## 覆盖范围
 

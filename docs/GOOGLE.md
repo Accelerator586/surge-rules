@@ -11,7 +11,7 @@ Google 的页面、登录、静态资源、消息接口、Cloud／Payments、Fir
 ## 顺序
 
 1. 本机必要的局域网／Home 规则。
-2. `google-allow.list → Google`：36 个已有证据的精确控制台／API 例外，先于旧 Developer 规则及广告。
+2. `google-allow.list → Google`：38 个已有证据的精确控制台／API 例外，先于旧 Developer 规则及广告。
 3. 其他已审核的 CN／Developer 例外；已有广告主规则及 `reject.list`。
 4. `google-ai.list → Google`、`google.list → Google`，先于通用 AI／Proxy／CN 分类。
 5. 其他服务分类，最后仍为 `FINAL,Proxy,dns-failed`。
