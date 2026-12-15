@@ -139,7 +139,8 @@ class RulesTest(unittest.TestCase):
         groups = {group: set(entries) for group, entries in self.groups.items()}
         console_hosts = ["analytics.google.com", "firebaseanalytics.googleapis.com",
                          "analyticsadmin.googleapis.com", "analyticsdata.googleapis.com",
-                         "analyticsreporting.googleapis.com"]
+                         "analyticsreporting.googleapis.com", "crashlytics-pa.clients6.google.com",
+                         "firebasecrashlytics.clients6.google.com"]
         for host in console_hosts:
             groups["reject"].add(("DOMAIN-SUFFIX", host))
             self.assertEqual(rules.explain(host, groups)[0], "google-allow")
@@ -155,7 +156,8 @@ class RulesTest(unittest.TestCase):
     def test_developer_console_data_and_seller_services_have_dedicated_policy(self):
         self.assertEqual(self.policy["policies"]["proxy-allow"], "Developer")
         cases = ["console.firebase.google.com", "firebaseanalytics.clients6.google.com",
-                 "firebasecrashlytics.googleapis.com", "firestore.googleapis.com",
+                 "firebasecrashlytics.googleapis.com", "crashlytics-pa.clients6.google.com",
+                 "firebasecrashlytics.clients6.google.com", "firestore.googleapis.com",
                  "firebasestorage.googleapis.com", "firebaseappdistribution.googleapis.com",
                  "play.google.com", "playconsole.google.com", "androidpublisher.googleapis.com",
                  "playdeveloperreporting.googleapis.com", "playconsolestatsfrontend-pa.clients6.google.com",

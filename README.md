@@ -9,7 +9,7 @@
 | 文件 | Surge 分组 | 用途 |
 | --- | --- | --- |
 | `dist/cn-allow.list` | `CN` | 已确认的广告误拦截例外，放在外部广告规则前 |
-| `dist/google-allow.list` | `Google` | 36 个已审核的 Google 控制台／API 精确例外，先于广告和旧 Developer 规则 |
+| `dist/google-allow.list` | `Google` | 38 个已审核的 Google 控制台／API 精确例外，先于广告和旧 Developer 规则 |
 | `dist/proxy-allow.list` | `Developer` | 开发控制台、登录及数据 API 的精确代理例外，放在外部广告规则前 |
 | `dist/reject.list` | `REJECT` | 少量个人广告拦截补充 |
 | `dist/google-ai.list` | `Google` | Gemini、NotebookLM、Antigravity 及 Gemini 开发服务的入口、静态资源和专用 API，先于通用 AI 分类 |

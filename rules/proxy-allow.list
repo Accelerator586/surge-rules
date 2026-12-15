@@ -59,3 +59,7 @@ DOMAIN,firebaseremoteconfig.googleapis.com
 DOMAIN,firebaserules.googleapis.com
 DOMAIN,firestore.googleapis.com
 DOMAIN,firebasestorage.googleapis.com
+
+# Crashlytics console RPCs blocked by advertising rules; see developer-sources.json.
+DOMAIN,crashlytics-pa.clients6.google.com
+DOMAIN,firebasecrashlytics.clients6.google.com
