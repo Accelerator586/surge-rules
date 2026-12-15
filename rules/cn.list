@@ -45,3 +45,7 @@ DOMAIN-SUFFIX,edge.mountaintoys.cn
 
 # Jianying installer package host, previously verified.
 DOMAIN,lf3-package.vlabstatic.com
+
+# USTC's official Homebrew API and bottle mirror; exact host, not all edu.cn.
+# https://mirrors.ustc.edu.cn/help/homebrew-bottles.html
+DOMAIN,mirrors.ustc.edu.cn

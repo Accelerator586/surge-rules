@@ -97,6 +97,8 @@ python3 -m unittest discover -s tests -v
 
 ## 维护请求
 
+Homebrew 使用中科大 API／Bottle 镜像时的本机配置和精确 CN 域名规则，见 [Homebrew 镜像说明](docs/HOMEBREW.md)。
+
 Bilibili 视频分片重定向到外部 CDN 的补充规则及验证范围，见 [视频 CDN 说明](docs/BILIBILI.md)。
 
 小米账号、互联和设备服务进入 CN。macOS“小米互联服务”的整个应用直连例外及其作用范围，见 [小米服务说明](docs/XIAOMI.md)。
