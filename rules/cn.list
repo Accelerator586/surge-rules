@@ -49,3 +49,7 @@ DOMAIN,lf3-package.vlabstatic.com
 # USTC's official Homebrew API and bottle mirror; exact host, not all edu.cn.
 # https://mirrors.ustc.edu.cn/help/homebrew-bottles.html
 DOMAIN,mirrors.ustc.edu.cn
+
+# ToDesk installer package host observed in its official Mac installer.
+# https://www.todesk.com/download.html
+DOMAIN,update.todesk.com

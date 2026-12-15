@@ -23,6 +23,7 @@ class RulesTest(unittest.TestCase):
         cases = {"juejin.cn": "cn-allow", "api.juejin.cn": "cn-allow",
                  "www.baidu.com": "cn", "www.jd.com": "cn", "www.bilibili.com": "cn",
                  "www.taobao.com": "cn", "www.qq.com": "cn", "api.deepseek.com": "cn",
+                 "update.todesk.com": "cn",
                  "api.openai.com": "ai", "api.anthropic.com": "ai", "openrouter.ai": "ai",
                  "cursor.com": "ai", "api2.cursor.sh": "ai", "perplexity.ai": "ai",
                  "gemini.google.com": "google-ai", "generativelanguage.googleapis.com": "google-ai",
