@@ -100,6 +100,8 @@ python3 -m unittest discover -s tests -v
 
 ## 维护请求
 
+ToDesk 安装器下载主机的 CN 规则，以及 Mac 整应用 CN 例外，见 [ToDesk 说明](docs/TODESK.md)。
+
 Homebrew 使用中科大 API／Bottle 镜像时的本机配置和精确 CN 域名规则，见 [Homebrew 镜像说明](docs/HOMEBREW.md)。
 
 Bilibili 视频分片重定向到外部 CDN 的补充规则及验证范围，见 [视频 CDN 说明](docs/BILIBILI.md)。
