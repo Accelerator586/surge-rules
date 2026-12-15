@@ -14,6 +14,7 @@
 | `dist/reject.list` | `REJECT` | 少量个人广告拦截补充 |
 | `dist/google-ai.list` | `Google` | Gemini、NotebookLM、Antigravity 及 Gemini 开发服务的入口、静态资源和专用 API，先于通用 AI 分类 |
 | `dist/google.list` | `Google` | Google 全家桶域名：Cloud、Payments、登录、Firebase、下载、Gmail、YouTube 等，放在广告之后、AI／Proxy／CN 之前 |
+| `dist/github.list` | `GitHub` | GitHub 网页、Git、Raw、Release、Actions、GHCR 与 Copilot；位于广告之后、AI／Proxy／CN 之前 |
 | `dist/ai.list` | `AI-Services` | AI 服务及已有的 Discord / Midjourney 分类 |
 | `dist/apple.list` | `Apple` | Apple 服务 |
 | `dist/parsec.list` | `Parsec` | Parsec 服务 |
@@ -36,6 +37,8 @@
 `Developer` 默认跟随主线路，例如在 `[Proxy Group]` 中加入 `Developer = select, Master-Router`。旧配置如果仍将 `proxy-allow.list` 指向 Proxy，也能继续读取同一份域名列表；要独立切换开发者出口时，增加 Developer 分组并修改引用处的策略。
 
 `Google` 统一选择新加坡出口，例如 `Google = select, SG-Hy2, SG-Direct`。`google-allow.list` 必须先于 `proxy-allow.list`，这样旧 Developer 精确规则不会抢走 Google 请求。`google-ai.list` 与 `google.list` 都指向 Google；旧的 Gemini／Google-Downloads 分组可改为 `select, Google`，以保留组名并统一出口。详见 [Google 分流说明](docs/GOOGLE.md)。
+
+`GitHub` 独立选择新加坡出口，例如 `GitHub = select, SG-Direct, SG-Hy2`。接入范围、应用规则顺序和旧客户端兼容说明见 [GitHub 分流说明](docs/GITHUB.md)。
 
 订阅文件基址：
 

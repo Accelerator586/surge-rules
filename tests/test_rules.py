@@ -26,8 +26,8 @@ class RulesTest(unittest.TestCase):
                  "api.openai.com": "ai", "api.anthropic.com": "ai", "openrouter.ai": "ai",
                  "cursor.com": "ai", "api2.cursor.sh": "ai", "perplexity.ai": "ai",
                  "gemini.google.com": "google-ai", "generativelanguage.googleapis.com": "google-ai",
-                 "copilot.microsoft.com": "ai", "api.github.com": "proxy",
-                 "github.com": "proxy", "stripe.com": "proxy", "www.apple.com": "apple",
+                 "copilot.microsoft.com": "ai", "api.github.com": "github",
+                 "github.com": "github", "stripe.com": "proxy", "www.apple.com": "apple",
                  "icloud.com": "apple", "parsec.app": "parsec",
                  "encryptedsni.com": "encrypted-sni", "pagead2.googlesyndication.com": "reject"}
         for host, expected in cases.items():
@@ -210,6 +210,33 @@ class RulesTest(unittest.TestCase):
                 rules.parse("DOMAIN-SUFFIX," + tld, group="google", policy=self.policy)
         with self.assertRaises(ValueError):
             rules.parse("DOMAIN-SUFFIX,google.com", group="google-allow", policy=self.policy)
+
+    def test_github_services_share_one_policy_without_shared_cloud_suffixes(self):
+        self.assertEqual(self.policy["policies"]["github"], "GitHub")
+        for host in ["github.com", "api.github.com", "ssh.github.com", "codeload.github.com",
+                     "raw.githubusercontent.com", "objects.githubusercontent.com",
+                     "release-assets.githubusercontent.com", "pkg-containers.githubusercontent.com",
+                     "avatars.githubusercontent.com", "github.githubassets.com", "ghcr.io",
+                     "example.github.io", "vscode.github.dev", "githubstatus.com",
+                     "api.githubcopilot.com", "copilot-proxy.githubusercontent.com",
+                     "github-api.arkoselabs.com", "github-cloud.s3.amazonaws.com",
+                     "github-production-release-asset-2e65be.s3.amazonaws.com",
+                     "productionresultssa19.blob.core.windows.net",
+                     "copilotprodattachments.blob.core.windows.net"]:
+            with self.subTest(host=host):
+                self.assertEqual(rules.explain(host, self.groups)[0], "github")
+        for host in ["github.com.attacker.invalid", "notgithub.com",
+                     "githubusercontent.com.attacker.invalid", "unrelated.s3.amazonaws.com",
+                     "unrelated.blob.core.windows.net", "npmjs.org", "registry.npmjs.org"]:
+            with self.subTest(host=host):
+                self.assertEqual(rules.explain(host, self.groups)[0], "final")
+        groups = {g: set(v) for g, v in self.groups.items()}
+        groups["reject"].add(("DOMAIN", "collector.github.com"))
+        self.assertEqual(rules.explain("collector.github.com", groups)[0], "reject")
+        self.assertEqual(rules.explain("mirrors.ustc.edu.cn", groups)[0], "cn")
+        fragment = rules.render()["surge-rules.conf"]
+        self.assertLess(fragment.index("/github.list,"), fragment.index("/ai.list,"))
+        self.assertLess(fragment.index("/github.list,"), fragment.index("/proxy.list,"))
 
     def test_google_include_conversion_is_bounded_and_fails_closed(self):
         bundle = {"schema": 1, "files": {"google": "include:firebase\nexample.com @cn\nfull:only.example.org @ads\nregexp:foo\n",
