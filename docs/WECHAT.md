@@ -1,4 +1,4 @@
-> 当前 Google 服务统一走新加坡：应用 CN 例外排除 google.list 中的域名，其余流量继续 CN。参见 [Google 分流说明](GOOGLE.md)。
+> 当前 Google 和 GitHub 服务分别使用新加坡分组：应用 CN 例外排除 google.list 和 github.list 中的域名，其余流量继续 CN。参见 [Google 分流说明](GOOGLE.md)。
 
 # 微信整个应用通过 CN
 
@@ -7,7 +7,7 @@
 用户明确要求整个微信应用通过 CN 时，本机 `[Rule]` 中可使用：
 
 ```ini
-AND,((PROCESS-NAME,/Applications/WeChat.app/*),(NOT,((RULE-SET,https://raw.githubusercontent.com/Accelerator586/surge-rules/main/dist/google.list,no-resolve)))),CN
+AND,((PROCESS-NAME,/Applications/WeChat.app/*),(NOT,((OR,((RULE-SET,https://raw.githubusercontent.com/Accelerator586/surge-rules/main/dist/google.list,no-resolve),(RULE-SET,https://raw.githubusercontent.com/Accelerator586/surge-rules/main/dist/github.list,no-resolve)))))),CN
 ```
 
 放在必要的局域网 / 家庭网段规则之后、广告拦截规则之前。完整应用路径覆盖 WeChat 主程序、WeChatAppEx、WeChatAppEx Helper、WeApp 小程序及应用包内的其他辅助进程；不要使用通用的 Helper 或 Updater 进程名。

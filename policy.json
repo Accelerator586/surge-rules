@@ -8,6 +8,7 @@
     "reject",
     "google-ai",
     "google",
+    "github",
     "ai",
     "apple",
     "parsec",
@@ -27,7 +28,8 @@
     "encrypted-sni": "EncryptedSNI",
     "cn": "CN",
     "google": "Google",
-    "google-allow": "Google"
+    "google-allow": "Google",
+    "github": "GitHub"
   },
   "exclude": {
     "cn": [

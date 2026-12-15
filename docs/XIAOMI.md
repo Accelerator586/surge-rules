@@ -1,4 +1,4 @@
-> 当前 Google 服务统一走新加坡：应用 CN 例外排除 google.list 中的域名，其余流量继续 CN。参见 [Google 分流说明](GOOGLE.md)。
+> 当前 Google 和 GitHub 服务分别使用新加坡分组：应用 CN 例外排除 google.list 和 github.list 中的域名，其余流量继续 CN。参见 [Google 分流说明](GOOGLE.md)。
 
 # 小米服务与 macOS 小米互联服务
 
@@ -11,7 +11,7 @@
 对于用户明确要求整个应用通过 CN 的场景，可在本机配置的 `[Rule]` 中加入：
 
 ```ini
-AND,((PROCESS-NAME,/Applications/小米互联服务.app/*),(NOT,((RULE-SET,https://raw.githubusercontent.com/Accelerator586/surge-rules/main/dist/google.list,no-resolve)))),CN
+AND,((PROCESS-NAME,/Applications/小米互联服务.app/*),(NOT,((OR,((RULE-SET,https://raw.githubusercontent.com/Accelerator586/surge-rules/main/dist/google.list,no-resolve),(RULE-SET,https://raw.githubusercontent.com/Accelerator586/surge-rules/main/dist/github.list,no-resolve)))))),CN
 ```
 
 将它放在本机必要的家庭网段 / 局域网规则之后、所有广告拦截规则之前。匹配限定到该应用包的完整路径，包含它的辅助进程；不要使用宽泛的 `mi` 或 `xiaomi` 关键词匹配所有进程。

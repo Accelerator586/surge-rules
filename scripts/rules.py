@@ -15,7 +15,7 @@ import tarfile
 ROOT = Path(__file__).resolve().parents[1]
 TYPES = {"DOMAIN", "DOMAIN-SUFFIX"}
 # Service groups precede the general proxy override, and all precede CN.
-ORDER = ["cn-allow", "google-allow", "proxy-allow", "reject", "google-ai", "google", "ai", "apple", "parsec", "encrypted-sni", "proxy", "cn"]
+ORDER = ["cn-allow", "google-allow", "proxy-allow", "reject", "google-ai", "google", "github", "ai", "apple", "parsec", "encrypted-sni", "proxy", "cn"]
 # Brand TLDs owned by Google, never general registries such as .app or .dev.
 GOOGLE_TLDS = {"android", "chrome", "dclk", "gbiz", "gle", "gmail", "goog", "google", "guge",
                "hangout", "nexus", "youtube", "xn--flw351e", "xn--qcka1pmc"}
