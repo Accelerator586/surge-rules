@@ -24,7 +24,7 @@ class RulesTest(unittest.TestCase):
                  "www.baidu.com": "cn", "www.jd.com": "cn", "www.bilibili.com": "cn",
                  "www.taobao.com": "cn", "www.qq.com": "cn", "api.deepseek.com": "cn",
                  "update.todesk.com": "cn",
-                 "api.openai.com": "ai", "api.anthropic.com": "ai", "openrouter.ai": "ai",
+                 "api.openai.com": "chatgpt", "api.anthropic.com": "ai", "openrouter.ai": "ai",
                  "cursor.com": "ai", "api2.cursor.sh": "ai", "perplexity.ai": "ai",
                  "gemini.google.com": "google-ai", "generativelanguage.googleapis.com": "google-ai",
                  "copilot.microsoft.com": "ai", "api.github.com": "github",
@@ -34,6 +34,25 @@ class RulesTest(unittest.TestCase):
         for host, expected in cases.items():
             with self.subTest(host=host):
                 self.assertEqual(rules.explain(host, self.groups)[0], expected)
+
+    def test_chatgpt_api_codex_assets_and_sora_share_dedicated_policy(self):
+        self.assertEqual(self.policy["policies"]["chatgpt"], "ChatGPT")
+        for host in ["chat.com", "chatgpt.com", "ws.chatgpt.com", "ab.chatgpt.com",
+                     "sora.chatgpt.com", "auth.openai.com", "api.openai.com",
+                     "platform.openai.com", "cdn.oaistatic.com", "files.oaiusercontent.com",
+                     "ab.oaistatsig.com", "cdn.openaimerge.com", "sora.com"]:
+            with self.subTest(host=host):
+                self.assertEqual(rules.explain(host, self.groups)[0], "chatgpt")
+        for host, expected in [("api.anthropic.com", "ai"), ("claude.ai", "ai"),
+                               ("gemini.google.com", "google-ai"),
+                               ("api.github.com", "github"),
+                               ("chatgpt.com.attacker.invalid", "final"),
+                               ("not-openai.invalid", "final"),
+                               ("203.0.113.123", "final")]:
+            with self.subTest(host=host):
+                self.assertEqual(rules.explain(host, self.groups)[0], expected)
+        snippet = rules.render()["surge-rules.conf"]
+        self.assertLess(snippet.index("/chatgpt.list,"), snippet.index("/ai.list,"))
 
     def test_bilibili_redirect_cdns_use_cn_without_allowing_parent_domains(self):
         for host in ["www.bilibili.com", "api.bilibili.com",

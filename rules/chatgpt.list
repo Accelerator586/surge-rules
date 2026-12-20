@@ -1,0 +1,10 @@
+# OpenAI service domains; see docs/CHATGPT.md for official references and scope.
+# Keep before ai.list; legacy OpenAI rules in ai.list remain for older clients.
+DOMAIN-SUFFIX,chat.com
+DOMAIN-SUFFIX,chatgpt.com
+DOMAIN-SUFFIX,oaistatic.com
+DOMAIN-SUFFIX,oaistatsig.com
+DOMAIN-SUFFIX,oaiusercontent.com
+DOMAIN-SUFFIX,openai.com
+DOMAIN-SUFFIX,openaimerge.com
+DOMAIN-SUFFIX,sora.com
