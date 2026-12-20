@@ -9,6 +9,7 @@
     "google-ai",
     "google",
     "github",
+    "chatgpt",
     "ai",
     "apple",
     "parsec",
@@ -29,7 +30,8 @@
     "cn": "CN",
     "google": "Google",
     "google-allow": "Google",
-    "github": "GitHub"
+    "github": "GitHub",
+    "chatgpt": "ChatGPT"
   },
   "exclude": {
     "cn": [
