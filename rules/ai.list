@@ -32,6 +32,7 @@ DOMAIN-SUFFIX,muse.ai
 DOMAIN-SUFFIX,metaaiusercontent.com
 DOMAIN-SUFFIX,auth.meta.com
 DOMAIN,accountscenter.meta.com
+DOMAIN,gateway.accountscenter.meta.com
 DOMAIN,accountscenter.facebook.com
 DOMAIN,www.facebook.com
 DOMAIN,web.facebook.com

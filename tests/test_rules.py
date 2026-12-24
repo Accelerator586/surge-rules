@@ -60,6 +60,7 @@ class RulesTest(unittest.TestCase):
         for host in ["muse.ai", "applink.muse.ai", "gateway.meta.ai", "edge-chat.meta.ai",
                      "h.metaaiusercontent.com", "scontent.metaaiusercontent.com",
                      "auth.meta.com", "login.od.auth.meta.com", "accountscenter.meta.com",
+                     "gateway.accountscenter.meta.com",
                      "accountscenter.facebook.com", "www.facebook.com", "web.facebook.com",
                      "connect.facebook.net"]:
             with self.subTest(host=host):
