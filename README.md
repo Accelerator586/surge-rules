@@ -115,6 +115,8 @@ Bilibili 视频分片重定向到外部 CDN 的补充规则及验证范围，见
 
 Firebase / Google Analytics、Google Play Console、Galaxy Store Seller Portal 的开发者规则、数据接口及验证范围，见 [开发者服务说明](docs/DEVELOPER.md)。Firebase 误拦截的背景见 [Firebase 控制台说明](docs/FIREBASE.md)。
 
+Meta Muse 主站、Meta AI 与登录主机通过 AI-Services 分流；共享 Facebook 登录主机使用精确规则，见 [Muse 分流说明](docs/MUSE.md)。
+
 可以在 GitHub 提交 Routing correction issue，也可以在 Codex 中说明“哪个公开域名应进入哪个组”。维护时补充规则和对应的回归案例，检查通过后提交 PR。
 
 新增直连例外需要说明服务归属。不要为修复一个子域名而直接放行整个平台、共享云后缀或应用的全部进程流量。

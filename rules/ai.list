@@ -1,4 +1,6 @@
 # 专属业务规则优先于通用代理规则。
+# Preserve the existing AI-Services classification despite Google upstream overlap.
+DOMAIN-SUFFIX,g.ai
 DOMAIN-SUFFIX,openai.com
 DOMAIN-SUFFIX,chatgpt.com
 DOMAIN-SUFFIX,oaistatic.com
@@ -23,3 +25,14 @@ DOMAIN-SUFFIX,discord.com
 DOMAIN-SUFFIX,discord.gg
 DOMAIN-SUFFIX,discordapp.com
 DOMAIN-SUFFIX,discordapp.net
+
+# Meta Muse official entry, dedicated AI content and shared sign-in endpoints.
+# Reference: docs/MUSE.md. Do not claim all Facebook/Instagram/CDN traffic.
+DOMAIN-SUFFIX,muse.ai
+DOMAIN-SUFFIX,metaaiusercontent.com
+DOMAIN-SUFFIX,auth.meta.com
+DOMAIN,accountscenter.meta.com
+DOMAIN,accountscenter.facebook.com
+DOMAIN,www.facebook.com
+DOMAIN,web.facebook.com
+DOMAIN,connect.facebook.net

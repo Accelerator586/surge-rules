@@ -35,6 +35,46 @@ class RulesTest(unittest.TestCase):
             with self.subTest(host=host):
                 self.assertEqual(rules.explain(host, self.groups)[0], expected)
 
+    def test_reviewed_upstream_routing_boundaries(self):
+        cases = {
+            "g.ai": "ai", "sub.g.ai": "ai", "g.ai.invalid": "final",
+            "doubleclick.ne.jp": "google", "youtube-3rd-party.com": "google",
+            "geminiweb-pa.clients6.google.com": "google-ai",
+            "71edge.com": "cn", "sub.71edge.net": "cn", "pull-m1.wxlivecdn.com": "cn",
+            "71edge.com.invalid": "final", "wxlivecdn.com.invalid": "final",
+            "chatgpt.com": "chatgpt", "api.openai.com": "chatgpt",
+        }
+        for host, expected in cases.items():
+            with self.subTest(host=host):
+                self.assertEqual(rules.explain(host, self.groups)[0], expected)
+        self.assertNotIn(("DOMAIN-SUFFIX", "g.ai"), self.groups["google"])
+        self.assertIn(("DOMAIN-SUFFIX", "g.ai"), self.groups["ai"])
+        local_ai, _ = rules.parse((ROOT / "rules/ai.list").read_text(), group="ai", policy=self.policy)
+        self.assertIn(("DOMAIN-SUFFIX", "g.ai"), local_ai)
+        proposed, _ = rules.parse_google_bundle(rules.dump_json({"schema": 1, "files": {
+            "google": "google.com\ng.ai\nfull:g.ai\n"}}).encode(), self.policy)
+        self.assertEqual(proposed, {("DOMAIN-SUFFIX", "google.com")})
+
+
+    def test_muse_entry_and_meta_login_share_ai_policy(self):
+        for host in ["muse.ai", "applink.muse.ai", "gateway.meta.ai", "edge-chat.meta.ai",
+                     "h.metaaiusercontent.com", "scontent.metaaiusercontent.com",
+                     "auth.meta.com", "login.od.auth.meta.com", "accountscenter.meta.com",
+                     "accountscenter.facebook.com", "www.facebook.com", "web.facebook.com",
+                     "connect.facebook.net"]:
+            with self.subTest(host=host):
+                self.assertEqual(rules.explain(host, self.groups)[0], "ai")
+        for host in ["muse.ai.invalid", "unrelated.meta.com", "unrelated.facebook.com",
+                     "www.instagram.com", "unrelated.fbcdn.net", "auth.meta.com.invalid",
+                     "facebook.com", "meta.com", "instagram.com", "fbcdn.net",
+                     "sub.www.facebook.com", "sub.accountscenter.meta.com"]:
+            with self.subTest(host=host):
+                self.assertEqual(rules.explain(host, self.groups)[0], "final")
+        groups = {g: set(v) for g, v in self.groups.items()}
+        groups["reject"].add(("DOMAIN", "connect.facebook.net"))
+        self.assertEqual(rules.explain("connect.facebook.net", groups)[0], "reject")
+        self.assertEqual(rules.explain("chatgpt.com", self.groups)[0], "chatgpt")
+
     def test_chatgpt_api_codex_assets_and_sora_share_dedicated_policy(self):
         self.assertEqual(self.policy["policies"]["chatgpt"], "ChatGPT")
         for host in ["chat.com", "chatgpt.com", "ws.chatgpt.com", "ab.chatgpt.com",
