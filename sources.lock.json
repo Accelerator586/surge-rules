@@ -6,7 +6,7 @@
       "id": "cn",
       "url": "https://ruleset.skk.moe/List/non_ip/domestic.conf",
       "snapshot": "vendor/sukka/domestic.conf",
-      "sha256": "2db55c064ee39f3dbde572d995939efb75e75444a8a8318618318d52747c709d",
+      "sha256": "aba4de753930ea1d3669535215c768d8433e053bc54ae633594cc2c917a0780d",
       "initial_snapshot_url": "https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/fa49240ecc8567c79319ff347e8cd04c9b940939/List/non_ip/domestic.conf",
       "minimum_domains": 100
     },
@@ -14,7 +14,7 @@
       "id": "ai",
       "url": "https://ruleset.skk.moe/List/non_ip/ai.conf",
       "snapshot": "vendor/sukka/ai.conf",
-      "sha256": "235c63db85c703a8d9ba0296d0cdd25a6d9cec536a28205d1e10d4f30d2fd8f9",
+      "sha256": "0a9e0ca7dba5142ca9027a18b4f8dcada585605d218196bd28d7ac895a9f83a8",
       "initial_snapshot_url": "https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/fa49240ecc8567c79319ff347e8cd04c9b940939/List/non_ip/ai.conf",
       "minimum_domains": 15
     },
@@ -22,7 +22,7 @@
       "id": "apple",
       "url": "https://ruleset.skk.moe/List/non_ip/apple_services.conf",
       "snapshot": "vendor/sukka/apple.conf",
-      "sha256": "b667482fb6d54a362d366f64c8cbc7156666e86a6c3d4e78ebd5d902bfd049a9",
+      "sha256": "1762d571b77f8a9024a7b9111141ee30bdbcb9407e50a064d32f1a0f15904995",
       "initial_snapshot_url": "https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/fa49240ecc8567c79319ff347e8cd04c9b940939/List/non_ip/apple_services.conf",
       "minimum_domains": 5
     },
@@ -34,7 +34,7 @@
       "minimum_domains": 800,
       "project": "https://github.com/v2fly/domain-list-community",
       "license": "MIT",
-      "sha256": "fcf2ee6030d4d90fdcc520f743159fcaf94ff27369f8fa6e426dce4e472e0ed4",
+      "sha256": "3e8b827f19b676b5282dd42b259f14e1d4650d6cb2c41b007d1eb2ba0af3dcb0",
       "initial_source_revision": "51adeaf86cb21c3a32963d9f4a42e2e3d29f7f9c"
     }
   ],

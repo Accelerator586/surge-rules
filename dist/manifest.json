@@ -6,48 +6,48 @@
     "proxy-allow": 44,
     "reject": 4,
     "google-ai": 37,
-    "google": 1131,
+    "google": 1133,
     "github": 63,
     "chatgpt": 8,
-    "ai": 70,
+    "ai": 79,
     "apple": 16,
     "parsec": 3,
     "encrypted-sni": 1,
     "proxy": 11,
-    "cn": 884
+    "cn": 887
   },
   "source_audit": {
     "cn": {
-      "sha256": "2db55c064ee39f3dbde572d995939efb75e75444a8a8318618318d52747c709d",
-      "accepted": 865,
+      "sha256": "aba4de753930ea1d3669535215c768d8433e053bc54ae633594cc2c917a0780d",
+      "accepted": 868,
       "skipped": {
         "DOMAIN-WILDCARD": 1,
-        "EXCLUDED": 10,
+        "EXCLUDED": 9,
         "USER-AGENT": 3
       }
     },
     "ai": {
-      "sha256": "235c63db85c703a8d9ba0296d0cdd25a6d9cec536a28205d1e10d4f30d2fd8f9",
-      "accepted": 56,
+      "sha256": "0a9e0ca7dba5142ca9027a18b4f8dcada585605d218196bd28d7ac895a9f83a8",
+      "accepted": 57,
       "skipped": {
         "DOMAIN-KEYWORD": 2,
-        "EXCLUDED": 2,
+        "EXCLUDED": 1,
         "URL-REGEX": 1
       }
     },
     "apple": {
-      "sha256": "b667482fb6d54a362d366f64c8cbc7156666e86a6c3d4e78ebd5d902bfd049a9",
+      "sha256": "1762d571b77f8a9024a7b9111141ee30bdbcb9407e50a064d32f1a0f15904995",
       "accepted": 16,
       "skipped": {
-        "EXCLUDED": 1,
         "IP-CIDR": 1,
         "PROCESS-NAME": 8
       }
     },
     "google": {
-      "sha256": "fcf2ee6030d4d90fdcc520f743159fcaf94ff27369f8fa6e426dce4e472e0ed4",
-      "accepted": 1131,
+      "sha256": "3e8b827f19b676b5282dd42b259f14e1d4650d6cb2c41b007d1eb2ba0af3dcb0",
+      "accepted": 1133,
       "skipped": {
+        "EXCLUDED": 1,
         "REGEXP": 2
       }
     }
