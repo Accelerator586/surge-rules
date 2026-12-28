@@ -14,3 +14,7 @@
 列表只补充已确认的精确主机和动态视频节点所在的 `edge` 子域，不放行整个 `nexitech.cn`、`mountaintoys.cn` 或所有 `.cn`。未确认的新 CDN 仍按最终代理处理。此规则用于视频下载，不是广告误拦截例外，不需要将广告或统计主机加入直连例外。
 
 本仓库不保存完整视频请求 URL、签名参数、账号标识、浏览器会话或私人网络信息。规则依照实际公开服务请求分类，不表示这些 CDN 的所有权属于 Bilibili，也不保证未来 CDN 调度范围保持不变。
+
+## Upstream boundary guard
+
+The 2026-12-28 scheduled update proposed `DOMAIN-SUFFIX,nexitech.cn`, broadening the reviewed exact video-host allowance. Existing boundary tests correctly stopped publishing. `policy.json` now excludes the parent from imported CN rules while preserving the local exact `txl6.nexitech.cn` entry. A synthetic upstream regression test verifies both unrelated-host rejection and the positive video-host match. Other new upstream domains remain reviewable candidates; fixing this guard does not approve them.

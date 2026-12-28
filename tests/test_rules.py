@@ -107,6 +107,18 @@ class RulesTest(unittest.TestCase):
             with self.subTest(host=host):
                 self.assertEqual(rules.explain(host, self.groups)[0], "final")
 
+    def test_upstream_cannot_broaden_reviewed_bilibili_cdn_parent(self):
+        imported, skipped = rules.parse(
+            "DOMAIN-SUFFIX,nexitech.cn\nDOMAIN,positive.example.cn\n",
+            group="cn", policy=self.policy, upstream=True)
+        self.assertEqual(imported, {("DOMAIN", "positive.example.cn")})
+        self.assertEqual(skipped, {"EXCLUDED": 1})
+        groups = {g: set(v) for g, v in self.groups.items()}
+        groups["cn"].update(imported)
+        self.assertEqual(rules.explain("txl6.nexitech.cn", groups)[0], "cn")
+        for host in ["nexitech.cn", "unrelated.nexitech.cn"]:
+            self.assertEqual(rules.explain(host, groups)[0], "final")
+
     def test_unknown_and_keyword_lookalikes_stay_proxy(self):
         for host in ["random-service.invalid", "unrelated-baidu-check.invalid",
                      "baidu.com.attacker.invalid", "openai.com.attacker.invalid",
