@@ -95,28 +95,31 @@ class RulesTest(unittest.TestCase):
         snippet = rules.render()["surge-rules.conf"]
         self.assertLess(snippet.index("/chatgpt.list,"), snippet.index("/ai.list,"))
 
-    def test_bilibili_redirect_cdns_use_cn_without_allowing_parent_domains(self):
+    def test_bilibili_redirect_cdns_use_reviewed_cn_boundaries(self):
         for host in ["www.bilibili.com", "api.bilibili.com",
                      "upos-sz-mirrorhwo1.bilivideo.com", "txl6.nexitech.cn",
+                     "nexitech.cn", "other-node.nexitech.cn",
                      "video-node.edge.mountaintoys.cn", "another-node.edge.mountaintoys.cn"]:
             with self.subTest(host=host):
                 self.assertEqual(rules.explain(host, self.groups)[0], "cn")
-        for host in ["nexitech.cn", "unrelated.nexitech.cn", "mountaintoys.cn",
+        for host in ["nexitech.cn.attacker.invalid", "notnexitech.cn", "mountaintoys.cn",
                      "unrelated.mountaintoys.cn", "otheredge.mountaintoys.cn",
                      "edge.mountaintoys.cn.attacker.invalid"]:
             with self.subTest(host=host):
                 self.assertEqual(rules.explain(host, self.groups)[0], "final")
 
-    def test_upstream_cannot_broaden_reviewed_bilibili_cdn_parent(self):
+    def test_reviewed_nexitech_parent_imports_without_broadening_other_domains(self):
         imported, skipped = rules.parse(
             "DOMAIN-SUFFIX,nexitech.cn\nDOMAIN,positive.example.cn\n",
             group="cn", policy=self.policy, upstream=True)
-        self.assertEqual(imported, {("DOMAIN", "positive.example.cn")})
-        self.assertEqual(skipped, {"EXCLUDED": 1})
+        self.assertEqual(imported, {("DOMAIN-SUFFIX", "nexitech.cn"),
+                                    ("DOMAIN", "positive.example.cn")})
+        self.assertEqual(skipped, {})
         groups = {g: set(v) for g, v in self.groups.items()}
         groups["cn"].update(imported)
-        self.assertEqual(rules.explain("txl6.nexitech.cn", groups)[0], "cn")
-        for host in ["nexitech.cn", "unrelated.nexitech.cn"]:
+        for host in ["nexitech.cn", "txl6.nexitech.cn", "new-node.nexitech.cn"]:
+            self.assertEqual(rules.explain(host, groups)[0], "cn")
+        for host in ["nexitech.cn.invalid", "notnexitech.cn", "unrelated.mountaintoys.cn"]:
             self.assertEqual(rules.explain(host, groups)[0], "final")
 
     def test_unknown_and_keyword_lookalikes_stay_proxy(self):

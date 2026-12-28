@@ -39,8 +39,8 @@ DOMAIN-SUFFIX,weixinbridge.com
 DOMAIN-SUFFIX,weixinsxy.com
 
 # Bilibili video CDN redirects observed in the Chrome player.
-# Exact legacy host; dynamic video nodes only under the edge subdomain.
-DOMAIN,txl6.nexitech.cn
+# Reviewed nexitech.cn parent; mountaintoys nodes remain limited to edge.
+DOMAIN-SUFFIX,nexitech.cn
 DOMAIN-SUFFIX,edge.mountaintoys.cn
 
 # Jianying installer package host, previously verified.
