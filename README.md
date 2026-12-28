@@ -124,3 +124,5 @@ Meta Muse 主站、Meta AI 与登录主机通过 AI-Services 分流；共享 Fac
 ## 来源与许可
 
 Google 域名来自 MIT 许可的 [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community/tree/master/data)。通用域名来源于 Sukka 及贡献者维护的 [SukkaW/Surge](https://github.com/SukkaW/Surge)，本仓库对数据进行了过滤和补充。许可及具体修改见 `LICENSE` 和 `NOTICE.md`。本项目不暗示上游作者认可个人分流策略。
+
+手工运行上游更新工作流时，可将 `publish` 设为 `false`：仅下载并验证候选，不推送自动化分支或创建 PR。定时执行保持原有提案行为，仍不自动合并。
